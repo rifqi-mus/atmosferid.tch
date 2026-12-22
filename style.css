@@ -1,0 +1,32 @@
+/* atmosferid — penyesuaian gaya minimal di luar utility class */
+body {
+  overflow-x: hidden;
+}
+
+.mic-recording {
+  background-color: var(--color-error) !important;
+  border-color: var(--color-error) !important;
+  color: var(--color-error-content) !important;
+  animation: pulse-mic 1.1s ease-in-out infinite;
+}
+
+@keyframes pulse-mic {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* Mode Revisi Online (Visual Element Picker) */
+body.revision-mode-active #demo-canvas [data-revisable="true"] {
+  cursor: crosshair;
+  transition: outline-color 0.15s ease, background-color 0.15s ease;
+}
+
+body.revision-mode-active #demo-canvas [data-revisable="true"]:hover,
+body.revision-mode-active #demo-canvas [data-revisable="true"].rev-hovered {
+  outline: 2px dashed var(--color-warning);
+  outline-offset: 2px;
+}
+
+#btn-toggle-revision.is-active {
+  outline: 3px solid color-mix(in oklch, var(--color-warning) 50%, transparent);
+}

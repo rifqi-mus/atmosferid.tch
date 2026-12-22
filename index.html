@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>atmosferid — AI Builder Chat</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="./style.css" rel="stylesheet">
+</head>
+<body class="min-h-screen bg-base-100 text-base-content">
+  <!-- Banner Mode Revisi Aktif -->
+  <div id="revision-banner" class="hidden sticky top-0 z-50 bg-warning text-warning-content px-4 py-2 text-sm font-medium shadow">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="mouse-pointer-click" class="w-4 h-4 shrink-0"></i>
+        <span>Mode Revisi Aktif — Klik bagian website yang ingin Anda ubah</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="batch-count-badge" class="badge badge-neutral badge-sm">0 titik</span>
+        <button id="btn-finish-revision" type="button" class="btn btn-xs btn-neutral">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar Desktop (hanya Grabbing & Revisi & Payload) -->
+  <header class="navbar bg-base-100/90 backdrop-blur border-b border-base-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto w-full flex items-center justify-between gap-3">
+      <a href="#/grabbing" class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-primary text-primary-content flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight min-w-0">
+          <div class="font-bold text-base tracking-tight truncate">atmosferid</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi utama">
+        <a href="#/grabbing" data-nav="grabbing" class="btn btn-sm btn-ghost gap-1.5">
+          <i data-lucide="message-square-text" class="w-4 h-4"></i>
+          Grabbing
+        </a>
+        <a href="#/revisi" data-nav="revisi" class="btn btn-sm btn-ghost gap-1.5">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          Revisi &amp; Payload
+          <span id="nav-rev-badge" class="badge badge-xs badge-primary hidden">0</span>
+        </a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="mode-badge" class="badge badge-warning badge-sm gap-1">
+          <i data-lucide="wifi-off" class="w-3 h-3"></i>
+          Mode offline
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 pb-28 md:pb-10">
+    <!-- VIEW 1: AI CHAT GRABBING (Gaya Gemini / ChatGPT / Claude, Default Voice) -->
+    <section id="view-grabbing" class="flex flex-col min-h-[calc(100vh-130px)] max-w-3xl mx-auto">
+      <!-- Area Percakapan -->
+      <div class="flex-1 flex flex-col justify-between gap-4">
+        <div class="space-y-4">
+          <div id="chat-welcome" class="text-center pt-6 pb-2 space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Halo, mau bikin website apa?</h1>
+            <p class="text-sm opacity-70 max-w-md mx-auto">
+              Curhatkan masalahmu lewat <strong>suara (default)</strong> atau ketik. AI Project Consultant atmosferid akan menggali kebutuhan lalu langsung memproses demo.
+            </p>
+            <div class="flex flex-wrap justify-center gap-2 pt-2">
+              <button id="btn-fill-example" type="button" class="btn btn-xs btn-outline rounded-full gap-1">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                Coba Data Contoh
+              </button>
+              <button id="btn-reset-session" type="button" class="btn btn-xs btn-ghost rounded-full text-error gap-1">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Chat Baru
+              </button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="space-y-4 pb-2"></div>
+
+          <!-- Panel Log Pipeline AI Agent (tampil saat Generate berjalan / selesai) -->
+          <div id="agent-log-panel" class="hidden card bg-base-200/70 border border-base-300 shadow-sm">
+            <div class="card-body p-4 gap-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 font-semibold text-sm">
+                  <i data-lucide="terminal" class="w-4 h-4 text-primary"></i>
+                  <span>Log AI Agent Pipeline (Simulasi)</span>
+                </div>
+                <span id="agent-log-status" class="badge badge-info badge-sm">Menyiapkan...</span>
+              </div>
+              <div id="agent-log-output" class="bg-neutral text-neutral-content rounded-xl p-3 font-mono text-xs space-y-1 max-h-56 overflow-y-auto"></div>
+              <div id="agent-demo-link-wrap" class="hidden flex flex-wrap items-center justify-between gap-2 pt-1">
+                <div class="text-xs opacity-80">Link demo siap. Mengalihkan otomatis ke halaman demo...</div>
+                <a id="agent-demo-link" href="#/demo" class="btn btn-primary btn-sm gap-1.5">
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  Buka Website Demo
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Composer (Default Voice / Mic) -->
+        <div class="sticky bottom-16 md:bottom-4 z-20 pt-2">
+          <div class="bg-base-100 border border-base-300 rounded-3xl shadow-lg p-3 space-y-2.5">
+            <div id="voice-status" class="hidden alert alert-info py-2 px-3 rounded-2xl text-xs flex items-center gap-2">
+              <span class="loading loading-dots loading-xs"></span>
+              <span>Mendengarkan suara Anda (id-ID)... Ketuk tombol Mic lagi untuk berhenti.</span>
+            </div>
+
+            <!-- Mode Suara (Default) -->
+            <div id="voice-composer" class="flex flex-col items-center gap-2 py-1">
+              <button id="btn-mic-chat" type="button" class="btn btn-primary btn-circle w-14 h-14 shadow-md" aria-label="Bicara lewat mikrofon" title="Input suara (id-ID)">
+                <i data-lucide="mic" class="w-6 h-6"></i>
+              </button>
+              <div id="mic-support-hint" class="text-xs opacity-65 text-center">Mode suara aktif — ketuk Mic untuk bicara (Bahasa Indonesia)</div>
+            </div>
+
+            <!-- Input Teks (selalu bisa dipakai untuk koreksi/ketik manual) -->
+            <form id="chat-form" class="flex items-center gap-2">
+              <input id="chat-input" type="text" class="input input-bordered rounded-full w-full min-h-[44px] bg-base-200/50 border-base-300" placeholder="Atau ketik kebutuhan website Anda di sini..." maxlength="500">
+              <button id="btn-send-chat" type="submit" class="btn btn-primary btn-circle min-h-[44px] w-[44px] shrink-0" aria-label="Kirim pesan">
+                <i data-lucide="arrow-up" class="w-5 h-5"></i>
+              </button>
+            </form>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+              <span id="chat-error" class="text-error hidden"></span>
+              <span id="hidden-gate-hint" class="opacity-65">AI akan memvalidasi 5 syarat wajib otomatis sebelum generate.</span>
+              <button id="btn-generate-demo" type="button" class="btn btn-success btn-sm rounded-full gap-1.5 ml-auto" disabled>
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Generate Website Demo
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Syarat Wajib (Disembunyikan sesuai permintaan, tetap dipakai untuk logika internal) -->
+      <div id="checklist-hidden-store" class="hidden" aria-hidden="true">
+        <span id="checklist-score">0 / 5</span>
+        <progress id="checklist-progress" value="0" max="5"></progress>
+        <ul id="checklist-items"></ul>
+        <p id="gate-warning"></p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PREVIEW WEBSITE DEMO + WIDGET REVISI ONLINE -->
+    <section id="view-demo" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-base-100 border border-base-300 rounded-xl px-4 py-3 shadow-sm">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="badge badge-info badge-soft badge-sm">Website Demo</span>
+          <span class="badge badge-outline badge-sm">Data contoh</span>
+          <span id="demo-status-label" class="opacity-75 text-xs sm:text-sm">Menampilkan hasil konfigurasi klien</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="#/grabbing" class="btn btn-ghost btn-xs gap-1">
+            <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+            Kembali ke Chat
+          </a>
+          <a href="#/revisi" class="btn btn-outline btn-xs gap-1">
+            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+            Revisi &amp; Payload
+          </a>
+        </div>
+      </div>
+
+      <!-- Kontainer Website Demo yang dapat diinspeksi Widget Revisi -->
+      <div id="demo-canvas" class="rounded-2xl overflow-hidden border border-base-300 bg-base-100 shadow-sm"></div>
+    </section>
+
+    <!-- VIEW 3: ANTREAN REVISI & PAYLOAD JSON -->
+    <section id="view-revisi" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold">Revisi &amp; Payload AI Agent</h1>
+          <p class="text-sm opacity-75">Pantau antrean revisi visual dari website demo dan payload JSON kebutuhan klien.</p>
+        </div>
+        <a href="#/demo" class="btn btn-primary btn-sm gap-1.5">
+          <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+          Buka Demo &amp; Tambah Revisi
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="card bg-base-100 card-border shadow-sm">
+            <div class="card-body p-4 gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                  <i data-lucide="list-checks" class="w-5 h-5 text-primary"></i>
+                  Antrean Revisi Klien
+                </h2>
+                <button id="btn-send-batch-ai" type="button" class="btn btn-sm btn-secondary gap-1.5">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  Proses Batch (Simulasi)
+                </button>
+              </div>
+              <div id="revision-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lg:col-span-5 space-y-3">
+          <div class="card bg-base-100 card-border shadow-sm">
+            <div class="card-body p-4 gap-3">
+              <h2 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="braces" class="w-5 h-5 text-primary"></i>
+                Payload JSON (Pipeline AI Agent)
+              </h2>
+              <p class="text-xs opacity-70">Tahapan simulasi: <code>arsitektur → database → frontend → backend → debug → deploy</code></p>
+              <pre id="payload-preview" class="bg-base-200 rounded-lg p-3 text-xs overflow-x-auto max-h-[360px]"></pre>
+              <button id="btn-copy-payload" type="button" class="btn btn-outline btn-sm gap-1.5">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                Salin JSON
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Button Revisi (tampil di #/demo) -->
+  <button id="btn-toggle-revision" type="button" class="hidden fixed right-4 bottom-20 md:bottom-6 z-40 btn btn-warning shadow-lg gap-2 min-h-[48px] rounded-full px-5">
+    <i data-lucide="pen-tool" class="w-4 h-4"></i>
+    <span>Revisi</span>
+  </button>
+
+  <!-- Modal Instruksi Revisi -->
+  <dialog id="revision-modal" class="modal">
+    <div class="modal-box max-w-md">
+      <h3 class="font-bold text-lg flex items-center gap-2">
+        <i data-lucide="message-square-plus" class="w-5 h-5 text-warning"></i>
+        Tambahkan Instruksi Revisi
+      </h3>
+      <div class="mt-3 p-3 rounded-lg bg-base-200 text-xs space-y-1">
+        <div><span class="opacity-65">Elemen:</span> <strong id="rev-target-label">-</strong></div>
+        <div><span class="opacity-65">Selector:</span> <code id="rev-target-selector" class="break-all">-</code></div>
+        <div><span class="opacity-65">Potongan teks:</span> <span id="rev-target-snippet" class="italic">-</span></div>
+      </div>
+
+      <form id="revision-form" class="mt-3 space-y-3" novalidate>
+        <fieldset class="fieldset p-0">
+          <legend class="fieldset-legend text-xs py-1">Instruksi / Penjelasan Revisi *</legend>
+          <div class="flex gap-2 items-start">
+            <textarea id="rev-instruction" class="textarea w-full min-h-[96px]" placeholder="Contoh: Ganti warna tombol menjadi lebih kontras dan ubah judul agar lebih singkat." maxlength="1000"></textarea>
+            <button id="btn-mic-revision" type="button" class="btn btn-outline btn-square shrink-0 min-h-[44px]" title="Isi revisi lewat suara (id-ID)" aria-label="Input suara untuk revisi">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </fieldset>
+        <p id="rev-error" class="text-xs text-error hidden"></p>
+
+        <div class="flex flex-wrap justify-end gap-2 pt-1">
+          <button id="btn-cancel-revision" type="button" class="btn btn-ghost btn-sm">Batal</button>
+          <button id="btn-save-batch" type="button" class="btn btn-outline btn-sm" disabled>Simpan ke Batch</button>
+          <button id="btn-submit-revision" type="submit" class="btn btn-primary btn-sm gap-1.5" disabled>
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            Kirim Revisi
+          </button>
+        </div>
+      </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button type="submit">Tutup</button>
+    </form>
+  </dialog>
+
+  <!-- Mobile Bottom Dock (hanya Grabbing & Revisi & Payload) -->
+  <nav class="dock md:hidden z-30 border-t border-base-300 bg-base-100" aria-label="Navigasi seluler">
+    <a href="#/grabbing" data-nav="grabbing" class="dock-active">
+      <i data-lucide="message-square-text" class="w-5 h-5"></i>
+      <span class="dock-label">Grabbing</span>
+    </a>
+    <a href="#/revisi" data-nav="revisi">
+      <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+      <span class="dock-label">Revisi</span>
+    </a>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast toast-top toast-end z-[60]"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
