@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Kopi Senja Nusantara — Website Demo atmosferid</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-base-200 text-base-content">
+  <header id="demo-header" data-revisable="true" data-label="Header" class="navbar bg-base-100 border-b border-base-300 px-4">
+    <div class="max-w-5xl mx-auto w-full flex justify-between items-center">
+      <div class="font-bold text-lg">Kopi Senja Nusantara</div>
+      <span class="badge badge-outline badge-sm">Kuliner & Kafe</span>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto p-4 sm:p-8 space-y-8">
+    <section id="demo-hero" data-revisable="true" data-label="Hero Section" class="rounded-2xl p-8 text-center space-y-4 bg-base-100 shadow-sm">
+      <span class="badge badge-sm badge-info badge-soft">Gaya: Ceria & hangat · Data contoh</span>
+      <h1 class="text-3xl sm:text-5xl font-extrabold">Kopi Senja Nusantara</h1>
+      <p class="opacity-80 max-w-xl mx-auto">Katalog menu dan reservasi meja online</p>
+      <button type="button" class="btn text-white border-0" style="background:#b45309">Mulai Jelajahi (Simulasi)</button>
+    </section>
+    <section id="demo-features" data-revisable="true" data-label="Fitur Utama" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      
+      <article id="demo-feature-1" data-revisable="true" data-label="Kartu Fitur 1" class="card bg-base-100 card-border shadow-sm">
+        <div class="card-body p-5">
+          <span class="badge badge-sm badge-soft badge-primary">Fitur 1</span>
+          <h3 class="font-bold text-lg">Filter kategori menu</h3>
+          <p class="text-sm opacity-75">Simulasi fitur interaktif untuk Kopi Senja Nusantara.</p>
+        </div>
+      </article>
+
+      <article id="demo-feature-2" data-revisable="true" data-label="Kartu Fitur 2" class="card bg-base-100 card-border shadow-sm">
+        <div class="card-body p-5">
+          <span class="badge badge-sm badge-soft badge-primary">Fitur 2</span>
+          <h3 class="font-bold text-lg">Form reservasi meja</h3>
+          <p class="text-sm opacity-75">Simulasi fitur interaktif untuk Kopi Senja Nusantara.</p>
+        </div>
+      </article>
+
+      <article id="demo-feature-3" data-revisable="true" data-label="Kartu Fitur 3" class="card bg-base-100 card-border shadow-sm">
+        <div class="card-body p-5">
+          <span class="badge badge-sm badge-soft badge-primary">Fitur 3</span>
+          <h3 class="font-bold text-lg">Info lokasi & jam buka</h3>
+          <p class="text-sm opacity-75">Simulasi fitur interaktif untuk Kopi Senja Nusantara.</p>
+        </div>
+      </article>
+    </section>
+  </main>
+  <footer id="demo-footer" data-revisable="true" data-label="Footer" class="text-center text-xs opacity-70 py-6">
+    Website demo dibuat otomatis oleh Portal AI Builder Generator atmosferid · Data contoh
+  </footer>
+  <button id="rev-btn" type="button" class="fixed right-4 bottom-4 btn btn-warning shadow-lg rounded-full gap-2">
+    <i data-lucide="pen-tool" class="w-4 h-4"></i> Revisi
+  </button>
+  <script>
+    lucide.createIcons();
+    let revActive = false;
+    document.getElementById('rev-btn').addEventListener('click', () => {
+      revActive = !revActive;
+      document.body.style.cursor = revActive ? 'crosshair' : 'default';
+      alert(revActive ? 'Mode Revisi Aktif: klik bagian website yang ingin diubah.' : 'Mode Revisi nonaktif.');
+    });
+    document.addEventListener('click', (e) => {
+      if (!revActive) return;
+      const target = e.target.closest('[data-revisable="true"]');
+      if (!target) return;
+      e.preventDefault();
+      const note = prompt('Instruksi revisi untuk ' + (target.dataset.label || target.id) + ':');
+      if (note) alert('Revisi dicatat (Simulasi): ' + note);
+    });
+  </script>
+</body>
+</html>
